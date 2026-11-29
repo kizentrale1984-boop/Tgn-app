@@ -116,7 +116,8 @@ nav.tabs button.on span{filter:none;opacity:1}
 /* Detail-Fenster */
 .sheet-bg{position:absolute;inset:0;background:rgba(10,14,24,.5);opacity:0;pointer-events:none;transition:.25s;z-index:40}
 .sheet{position:absolute;left:0;right:0;bottom:0;max-height:88%;background:var(--paper);border-radius:22px 22px 0 0;transform:translateY(102%);transition:.3s cubic-bezier(.2,.8,.2,1);z-index:41;display:flex;flex-direction:column}
-.sheet.on{transform:none}
+.sheet{visibility:hidden;transform:translateY(calc(100% + 60px))}
+.sheet.on{transform:none;visibility:visible}
 .sheet-bg.on{opacity:1;pointer-events:auto}
 .sheet .grab{width:40px;height:5px;border-radius:9px;background:#cfcabf;margin:8px auto 0;flex-shrink:0}
 .sheet .x{position:absolute;right:12px;top:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:1.1rem;z-index:2}
@@ -231,6 +232,10 @@ details.faq p{margin:8px 0 0;color:var(--muted)}
 .tr .img{aspect-ratio:1/1;background-position:top center}
 .tr b{display:block;font-size:.72rem;line-height:1.2;padding:6px 4px 0}
 .tr span{display:block;font-size:.64rem;color:var(--red);font-weight:700;padding:0 4px 7px}
+.fb-box{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:14px;overflow:hidden}
+.fb-box p{margin:0 0 12px;font-size:.82rem;color:var(--muted)}
+.fb-btn{background:#1877f2}
+.fb-frame{width:100%;max-width:500px;height:560px;border:0;display:block;margin:0 auto;border-radius:10px}
 .foot{text-align:center;font-size:.72rem;color:var(--muted);margin-top:18px}
 .toast{position:absolute;left:16px;right:16px;bottom:80px;background:var(--ink);color:#fff;padding:12px 14px;border-radius:12px;font-size:.85rem;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:60}
 .toast.on{opacity:1;transform:none}
@@ -266,6 +271,13 @@ details.faq p{margin:8px 0 0;color:var(--muted)}
       <div class="sec-title"><h2>News</h2><a class="link" href="https://www.tg-nettetal.de/index.php/news/topnews" target="_blank" rel="noopener">tg-nettetal.de</a></div>
       <div class="chips" id="newsFilter"></div>
       <div id="newsList"></div>
+
+      <div class="sec-title"><h2>Neues auf Facebook</h2><a class="link" href="https://www.facebook.com/Taekwondo.Nettetal/" target="_blank" rel="noopener">Seite öffnen</a></div>
+      <div class="fb-box" id="fbBox">
+        <p>Aktuelle Beiträge von der Facebook-Seite <b>Taekwondo.Nettetal</b>. Beim Laden werden Daten an Facebook (Meta) übertragen.</p>
+        <button class="btn block fb-btn" id="fbLoad" onclick="loadFacebook(true)">Facebook-Beiträge anzeigen</button>
+        <label class="small muted" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="fbRemember"> Immer automatisch laden</label>
+      </div>
 
       <div class="sec-title"><h2>Unsere Förderer</h2></div>
       <div class="sponsors"><p>Ohne die Unterstützung dieser Partner wäre der Verein nicht da, wo er heute ist. Danke!</p><div class="sp-grid" id="sponsorsHome"></div></div>
@@ -793,6 +805,18 @@ function renderHome(){
   $("#homeAlert").innerHTML = (last && d(last.date) >= TODAY) ? `<div class="alert"><span>🎄</span><div><b>Letztes Training 2026: ${DAYS[d(last.date).getDay()].slice(0,2)}, ${fmt(last.date)}</b>${fer?`Ab ${fmt(fer.date)} Weihnachtsferien. `:""}${xmas && d(xmas.date)>=TODAY?`Weihnachtsfeier am ${fmt(xmas.date)} – `:""}<button class="link" onclick="go('cal')">alle Termine</button></div></div>` : "";
 }
 
+/* Facebook-Seite (offizielles Page-Plugin, erst nach Klick) */
+const FB_PAGE = "https://www.facebook.com/Taekwondo.Nettetal/";
+function loadFacebook(clicked){
+  const box = $("#fbBox"); if(!box) return;
+  if(clicked && $("#fbRemember") && $("#fbRemember").checked) store.set("fb", true);
+  const w = Math.min(500, Math.max(180, Math.floor(box.clientWidth - 28)));
+  const src = "https://www.facebook.com/plugins/page.php?href=" + encodeURIComponent(FB_PAGE) +
+    "&tabs=timeline&width=" + w + "&height=560&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false&locale=de_DE";
+  box.innerHTML = `<iframe class="fb-frame" title="Facebook-Beiträge TG Nettetal Taekwondo" src="${src}" scrolling="yes" allow="encrypted-media; picture-in-picture; web-share" loading="lazy"></iframe>
+    <button class="link" style="margin-top:10px" onclick="store.set('fb',false);location.reload()">Facebook wieder ausblenden</button>`;
+}
+
 /* Förderer */
 function renderSponsors(){
   const html = SPONSORS.map(([n,f,u]) => `<a class="sp" href="${u}" target="_blank" rel="noopener" title="${esc(n)}"><img src="${IMG}logos/${f}" alt="${esc(n)}" onerror="if(!this.dataset.web){this.dataset.web=1;this.src='https://www.tg-nettetal.de/images/logos/${f}'}else{this.replaceWith(Object.assign(document.createElement('b'),{textContent:this.alt}))}"></a>`).join("");
@@ -881,7 +905,7 @@ function openNotifications(){
   openSheet(`<h2>Neuigkeiten</h2><div class="card">${items.join("")}</div>`);
 }
 
-renderNews(); renderStats(); renderResults(); renderCal(); renderTraining(); renderBelts(); renderHome(); renderProfile(); renderCheck(); renderMarket(); renderSponsors(); startQuiz(qLevel);
+renderNews(); renderStats(); renderResults(); renderCal(); renderTraining(); renderBelts(); renderHome(); renderProfile(); renderCheck(); renderMarket(); renderSponsors(); startQuiz(qLevel); if(store.get("fb", false)) loadFacebook(false);
 const lastTab = store.get("tab", "home"); if(lastTab !== "home") go(lastTab);
 </script>
 </body>
