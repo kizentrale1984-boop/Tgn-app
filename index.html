@@ -232,10 +232,15 @@ details.faq p{margin:8px 0 0;color:var(--muted)}
 .tr .img{aspect-ratio:1/1;background-position:top center}
 .tr b{display:block;font-size:.72rem;line-height:1.2;padding:6px 4px 0}
 .tr span{display:block;font-size:.64rem;color:var(--red);font-weight:700;padding:0 4px 7px}
-.fb-box{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:14px;overflow:hidden}
-.fb-box p{margin:0 0 12px;font-size:.82rem;color:var(--muted)}
+.fb-card{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:0;border-radius:var(--r);box-shadow:var(--shadow);padding:14px;color:var(--ink)}
+.fb-card b{display:block;font-size:.95rem}
+.fb-card small{display:block;color:var(--muted);font-size:.78rem}
+.fb-card .chev{color:#b9b4a9;font-size:1.3rem}
+.fb-logo{width:40px;height:40px;border-radius:50%;background:#1877f2;color:#fff;font:800 1.5rem/40px Arial,sans-serif;text-align:center;flex-shrink:0}
 .fb-btn{background:#1877f2}
-.fb-frame{width:100%;max-width:500px;height:560px;border:0;display:block;margin:0 auto;border-radius:10px}
+.sheet.full{height:92%;max-height:92%}
+.sheet.full .body{flex:1;display:flex;flex-direction:column;padding-bottom:12px}
+.fb-frame{flex:1;width:100%;max-width:500px;min-height:300px;border:0;display:block;margin:0 auto;border-radius:10px;background:#fff}
 .foot{text-align:center;font-size:.72rem;color:var(--muted);margin-top:18px}
 .toast{position:absolute;left:16px;right:16px;bottom:80px;background:var(--ink);color:#fff;padding:12px 14px;border-radius:12px;font-size:.85rem;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:60}
 .toast.on{opacity:1;transform:none}
@@ -255,29 +260,19 @@ details.faq p{margin:8px 0 0;color:var(--muted)}
   <main id="main">
     <!-- START -->
     <section class="view on" id="v-home">
-      <div class="hello">
-        <h2>Hallo! 👋</h2>
-        <p>Deine Gruppe: <b id="myGroupLbl">Rising Stars</b> · <button class="link" style="color:#ffd27a" onclick="go('more')">ändern</button></p>
-        <div class="next">
-          <div><small>Nächstes Training</small><b id="nextTraining">–</b></div>
-          <div><small>Nächster Termin</small><b id="nextEvent">–</b></div>
-        </div>
-      </div>
-      <div id="homeAlert"></div>
-
-      <div class="sec-title"><h2>Saison 2026</h2><button class="link" onclick="go('results')">Ergebnisse →</button></div>
-      <div class="stats" id="stats"></div>
-
       <div class="sec-title"><h2>News</h2><a class="link" href="https://www.tg-nettetal.de/index.php/news/topnews" target="_blank" rel="noopener">tg-nettetal.de</a></div>
       <div class="chips" id="newsFilter"></div>
       <div id="newsList"></div>
 
       <div class="sec-title"><h2>Neues auf Facebook</h2><a class="link" href="https://www.facebook.com/Taekwondo.Nettetal/" target="_blank" rel="noopener">Seite öffnen</a></div>
-      <div class="fb-box" id="fbBox">
-        <p>Aktuelle Beiträge von der Facebook-Seite <b>Taekwondo.Nettetal</b>. Beim Laden werden Daten an Facebook (Meta) übertragen.</p>
-        <button class="btn block fb-btn" id="fbLoad" onclick="loadFacebook(true)">Facebook-Beiträge anzeigen</button>
-        <label class="small muted" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="fbRemember"> Immer automatisch laden</label>
-      </div>
+      <button class="fb-card" onclick="openFacebook()">
+        <span class="fb-logo">f</span>
+        <span style="flex:1;text-align:left"><b>Beiträge der Vereinsseite</b><small>Taekwondo.Nettetal auf Facebook</small></span>
+        <span class="chev">›</span>
+      </button>
+
+      <div class="sec-title"><h2>Saison 2026</h2><button class="link" onclick="go('results')">Ergebnisse →</button></div>
+      <div class="stats" id="stats"></div>
 
       <div class="sec-title"><h2>Unsere Förderer</h2></div>
       <div class="sponsors"><p>Ohne die Unterstützung dieser Partner wäre der Verein nicht da, wo er heute ist. Danke!</p><div class="sp-grid" id="sponsorsHome"></div></div>
@@ -315,7 +310,16 @@ details.faq p{margin:8px 0 0;color:var(--muted)}
         <button data-s="quiz">Theorie üben</button>
       </div>
       <div id="trPlan">
-        <div class="chips" id="trFilter"></div>
+        <div class="hello">
+          <h2>Mein Training</h2>
+          <p>Deine Gruppe: <b id="myGroupLbl">Rising Stars</b> · <button class="link" style="color:#ffd27a" onclick="go('more')">ändern</button></p>
+          <div class="next">
+            <div><small>Nächstes Training</small><b id="nextTraining">–</b></div>
+            <div><small>Nächster Termin</small><b id="nextEvent">–</b></div>
+          </div>
+        </div>
+        <div id="homeAlert"></div>
+        <div class="chips" id="trFilter" style="margin-top:14px"></div>
         <div id="week"></div>
         <p class="small muted">In den Ferien und an Feiertagen kann es Abweichungen geben. Halle: Lötscher Weg 96a, Nettetal-Breyell.</p>
         <div class="card" style="margin-top:12px">
@@ -653,8 +657,8 @@ function go(v){
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => go(b.dataset.v));
 function seg(id, fn){ document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => { document.querySelectorAll(`#${id} button`).forEach(x => x.classList.toggle("on", x===b)); fn(b.dataset.s); }); }
 
-function openSheet(html){ $("#sheetBody").innerHTML = html; $("#sheetBody").scrollTop = 0; $("#sheet").classList.add("on"); $("#sheetBg").classList.add("on"); }
-function closeSheet(){ $("#sheet").classList.remove("on"); $("#sheetBg").classList.remove("on"); }
+function openSheet(html){ $("#sheet").classList.remove("full"); $("#sheetBody").innerHTML = html; $("#sheetBody").scrollTop = 0; $("#sheet").classList.add("on"); $("#sheetBg").classList.add("on"); }
+function closeSheet(){ $("#sheet").classList.remove("on","full"); $("#sheetBg").classList.remove("on"); }
 let tt; function toast(t){ const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("on"), 2600); }
 
 /* Hinweis für Funktionen, die erst in der offiziellen App kommen */
@@ -805,16 +809,27 @@ function renderHome(){
   $("#homeAlert").innerHTML = (last && d(last.date) >= TODAY) ? `<div class="alert"><span>🎄</span><div><b>Letztes Training 2026: ${DAYS[d(last.date).getDay()].slice(0,2)}, ${fmt(last.date)}</b>${fer?`Ab ${fmt(fer.date)} Weihnachtsferien. `:""}${xmas && d(xmas.date)>=TODAY?`Weihnachtsfeier am ${fmt(xmas.date)} – `:""}<button class="link" onclick="go('cal')">alle Termine</button></div></div>` : "";
 }
 
-/* Facebook-Seite (offizielles Page-Plugin, erst nach Klick) */
+/* Facebook-Seite: Vollbild-Ansicht mit offiziellem Page-Plugin, erst nach Klick */
 const FB_PAGE = "https://www.facebook.com/Taekwondo.Nettetal/";
-function loadFacebook(clicked){
-  const box = $("#fbBox"); if(!box) return;
+function openFacebook(){
+  openSheet(`<h2>Neues auf Facebook</h2><div id="fbArea">
+    <p class="small muted">Hier siehst du die aktuellen Beiträge der Facebook-Seite <b>Taekwondo.Nettetal</b>. Beim Anzeigen werden Daten an Facebook (Meta) übertragen.</p>
+    <button class="btn block fb-btn" onclick="showFacebookFrame(true)">Beiträge anzeigen</button>
+    <label class="small muted" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="fbRemember"> Künftig direkt anzeigen</label>
+    <a class="btn ghost block" style="margin-top:12px" href="${FB_PAGE}" target="_blank" rel="noopener">In der Facebook-App öffnen</a></div>`);
+  $("#sheet").classList.add("full");
+  if(store.get("fb", false)) showFacebookFrame(false);
+}
+function showFacebookFrame(clicked){
   if(clicked && $("#fbRemember") && $("#fbRemember").checked) store.set("fb", true);
-  const w = Math.min(500, Math.max(180, Math.floor(box.clientWidth - 28)));
+  const area = $("#fbArea"), body = $("#sheetBody");
+  const w = Math.min(500, Math.max(180, Math.floor(body.clientWidth - 32)));
+  const h = Math.max(300, Math.floor(body.clientHeight - 110));
   const src = "https://www.facebook.com/plugins/page.php?href=" + encodeURIComponent(FB_PAGE) +
-    "&tabs=timeline&width=" + w + "&height=560&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false&locale=de_DE";
-  box.innerHTML = `<iframe class="fb-frame" title="Facebook-Beiträge TG Nettetal Taekwondo" src="${src}" scrolling="yes" allow="encrypted-media; picture-in-picture; web-share" loading="lazy"></iframe>
-    <button class="link" style="margin-top:10px" onclick="store.set('fb',false);location.reload()">Facebook wieder ausblenden</button>`;
+    "&tabs=timeline&width=" + w + "&height=" + h + "&small_header=true&adapt_container_width=true&hide_cover=true&show_facepile=false&locale=de_DE";
+  area.style.cssText = "flex:1;display:flex;flex-direction:column";
+  area.innerHTML = `<iframe class="fb-frame" title="Facebook-Beiträge TG Nettetal Taekwondo" src="${src}" allow="encrypted-media; picture-in-picture; web-share"></iframe>
+    <div style="display:flex;justify-content:space-between;margin-top:8px"><a class="link" href="${FB_PAGE}" target="_blank" rel="noopener">In Facebook öffnen</a><button class="link" style="color:var(--muted)" onclick="store.set('fb',false);toast('Wird künftig erst nach Tippen geladen')">Nicht mehr direkt laden</button></div>`;
 }
 
 /* Förderer */
@@ -905,7 +920,7 @@ function openNotifications(){
   openSheet(`<h2>Neuigkeiten</h2><div class="card">${items.join("")}</div>`);
 }
 
-renderNews(); renderStats(); renderResults(); renderCal(); renderTraining(); renderBelts(); renderHome(); renderProfile(); renderCheck(); renderMarket(); renderSponsors(); startQuiz(qLevel); if(store.get("fb", false)) loadFacebook(false);
+renderNews(); renderStats(); renderResults(); renderCal(); renderTraining(); renderBelts(); renderHome(); renderProfile(); renderCheck(); renderMarket(); renderSponsors(); startQuiz(qLevel);
 const lastTab = store.get("tab", "home"); if(lastTab !== "home") go(lastTab);
 </script>
 </body>
