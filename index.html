@@ -396,7 +396,7 @@ details.faq p{margin:8px 0 0;color:var(--muted)}
         <a class="list-item" href="https://www.facebook.com/Taekwondo.Nettetal/" target="_blank" rel="noopener"><div class="ic">👍</div><div>Facebook<small>Taekwondo.Nettetal</small></div><span class="chev">›</span></a>
         <div class="list-item" onclick="openFeedback()"><div class="ic">💡</div><div>Ideen &amp; Verbesserungsvorschläge<small>Was soll die App noch können?</small></div><span class="chev">›</span></div>
       </div>
-      <div class="foot">Inhalte von tg-nettetal.de · Stand <span id="stand"></span></div>
+      <div class="foot">Inhalte von tg-nettetal.de · Stand <span id="stand"></span><br>Anonyme Besucherzählung ohne Cookies (GoatCounter)</div>
     </section>
   </main>
 
@@ -923,5 +923,6 @@ function openNotifications(){
 renderNews(); renderStats(); renderResults(); renderCal(); renderTraining(); renderBelts(); renderHome(); renderProfile(); renderCheck(); renderMarket(); renderSponsors(); startQuiz(qLevel);
 const lastTab = store.get("tab", "home"); if(lastTab !== "home") go(lastTab);
 </script>
+<script data-goatcounter="https://tgn-app.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
