@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>App-Statistik</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#013a67; --navy-2:#0b4a7e; --paper:#f6f4ef; --card:#fff; --text:#1a1d24; --muted:#5d6472; --line:#e3e0d8;
+  --red:#d7262e; --bar:#0b4a7e; --bar-soft:#c9d6e3; --r:16px; --shadow:0 6px 20px rgba(15,22,38,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f1626; --card:#18213a; --text:#eef1f6; --muted:#a3abba; --line:#2a3550; --bar:#6fa3d6; --bar-soft:#2a3a5a;
+    --shadow:0 6px 20px rgba(0,0,0,.3);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f1626; --card:#18213a; --text:#eef1f6; --muted:#a3abba; --line:#2a3550; --bar:#6fa3d6; --bar-soft:#2a3a5a;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Inter",system-ui,sans-serif;background:var(--paper);color:var(--text);-webkit-font-smoothing:antialiased;line-height:1.45}
+h1,h2{font-family:"Barlow Condensed","Inter",sans-serif;margin:0;line-height:1.05}
+header{background:var(--navy);color:#fff;padding:22px 16px 26px}
+header h1{font-size:30px;letter-spacing:.3px}
+header p{margin:4px 0 0;opacity:.8;font-size:14px}
+main{max-width:720px;margin:0 auto;padding:16px 16px 40px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+.card h2{font-size:22px;margin-bottom:10px}
+.card .hint{color:var(--muted);font-size:13px;margin:-4px 0 12px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px}
+.kpi b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:40px;line-height:1;color:var(--navy)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .kpi b{color:#fff}}
+.kpi span{color:var(--muted);font-size:13px}
+.kpi.big{grid-column:1/-1;background:var(--navy);color:#fff}
+.kpi.big b{color:#fff;font-size:54px}
+.kpi.big span{color:rgba(255,255,255,.8)}
+@media (min-width:560px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.chart{display:flex;align-items:flex-end;gap:3px;height:150px;padding-top:18px}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0;position:relative}
+.chart .bar{width:100%;background:var(--bar);border-radius:4px 4px 0 0;min-height:2px}
+.chart .bar.zero{background:var(--bar-soft)}
+.chart .val{font-size:10px;color:var(--muted);margin-bottom:2px}
+.axis{display:flex;gap:3px;margin-top:4px}
+.axis span{flex:1;text-align:center;font-size:10px;color:var(--muted);min-width:0;overflow:visible;white-space:nowrap}
+.rows .row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+.rows .row:first-child{border-top:0}
+.rows .track{grid-column:1/-1;height:6px;background:var(--bar-soft);border-radius:3px;overflow:hidden}
+.rows .track i{display:block;height:100%;background:var(--bar);border-radius:3px}
+.rows .num{font-weight:700;font-variant-numeric:tabular-nums}
+.empty{color:var(--muted);font-size:14px}
+.login{max-width:400px;margin:30px auto}
+.login label{display:block;font-weight:600;margin-bottom:6px}
+.login input[type=password]{width:100%;font-size:17px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--text)}
+.login .check{display:flex;gap:8px;align-items:center;margin:12px 0;font-size:14px}
+button{font:inherit;font-weight:700;background:var(--red);color:#fff;border:0;border-radius:10px;padding:12px 18px;width:100%;cursor:pointer}
+.err{color:var(--red);font-size:14px;margin-top:10px}
+.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
+.foot a{color:inherit}
+.linkbtn{background:none;color:var(--muted);text-decoration:underline;width:auto;padding:0;font-weight:500;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>App-Statistik</h1>
+  <p id="sub">TG Nettetal Taekwondo · nur für dich</p>
+</header>
+<main id="app">
+  <div class="card login">
+    <form id="loginForm">
+      <label for="pw">Passwort</label>
+      <input type="password" id="pw" autocomplete="current-password" required>
+      <div class="check"><input type="checkbox" id="remember" checked><span>Auf diesem Handy angemeldet bleiben</span></div>
+      <button type="submit">Statistik öffnen</button>
+      <div class="err" id="err"></div>
+    </form>
+  </div>
+</main>
+<script>
+const KEY = "tgn-statistik-pw";
+const $ = s => document.querySelector(s);
+const nf = new Intl.NumberFormat("de-DE");
+const store = {
+  get(){ try { return localStorage.getItem(KEY); } catch(e){ return null; } },
+  set(v){ try { localStorage.setItem(KEY, v); } catch(e){} },
+  del(){ try { localStorage.removeItem(KEY); } catch(e){} }
+};
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+async function decrypt(file, pw){
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(file.salt), iterations:250000, hash:"SHA-256"},
+    base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  const plain = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(file.iv)}, key, b64(file.daten));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+async function load(pw, remember){
+  $("#err").textContent = "";
+  let file;
+  try {
+    const r = await fetch("daten.json?t=" + Date.now(), {cache:"no-store"});
+    if(!r.ok) throw new Error();
+    file = await r.json();
+  } catch(e){
+    $("#err").textContent = "Es liegen noch keine Zahlen vor. Die erste Auswertung kommt nach der Einrichtung.";
+    return;
+  }
+  let data;
+  try { data = await decrypt(file, pw); }
+  catch(e){ store.del(); $("#err").textContent = "Das Passwort stimmt nicht."; return; }
+  if(remember) store.set(pw);
+  render(data);
+}
+
+const SIZES = {
+  "Phones":"Handy", "Large phones, small tablets":"Großes Handy / kleines Tablet",
+  "Tablets and small laptops":"Tablet / kleiner Laptop", "Computer monitors":"Computer",
+  "Computer monitors larger than HD":"Großer Bildschirm", "(unknown)":"Unbekannt"
+};
+const REFS = {"(no data)":"Direkt aufgerufen (Link, Lesezeichen, WhatsApp …)", "":"Direkt aufgerufen"};
+let regionNames; try { regionNames = new Intl.DisplayNames(["de"], {type:"region"}); } catch(e){}
+function label(kind, x){
+  const n = x.name || "";
+  if(kind === "sizes") return SIZES[n] || n;
+  if(kind === "toprefs") return REFS[n] ?? n;
+  if(kind === "locations" && regionNames && /^[A-Z]{2}$/.test(x.id || "")){ try { return regionNames.of(x.id); } catch(e){} }
+  if(n === "(unknown)") return "Unbekannt";
+  return n;
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function rows(kind, list){
+  if(!list || !list.length) return `<p class="empty">Noch keine Daten.</p>`;
+  const max = Math.max(...list.map(x => x.anzahl), 1);
+  return `<div class="rows">` + list.map(x => `
+    <div class="row"><span>${esc(label(kind, x))}</span><span class="num">${nf.format(x.anzahl)}</span>
+    <div class="track"><i style="width:${Math.round(x.anzahl / max * 100)}%"></i></div></div>`).join("") + `</div>`;
+}
+
+function berlinDay(offset){
+  const d = new Date(Date.now() + offset * 864e5);
+  return d.toLocaleDateString("sv-SE", {timeZone:"Europe/Berlin"});
+}
+
+function render(D){
+  const days = D.tage || [];
+  const byDay = Object.fromEntries(days.map(t => [t.tag, t.besucher]));
+  const sumLast = n => days.slice(-n).reduce((a, t) => a + t.besucher, 0);
+  const heute = byDay[berlinDay(0)] || 0, gestern = byDay[berlinDay(-1)] || 0;
+
+  const last = days.slice(-30);
+  const max = Math.max(...last.map(t => t.besucher), 1);
+  const showVal = last.length <= 14;
+  const chart = last.length ? `
+    <div class="chart">${last.map(t => `<div class="col">${showVal || t.besucher === max ? `<span class="val">${t.besucher}</span>` : ""}<div class="bar ${t.besucher ? "" : "zero"}" style="height:${Math.max(t.besucher / max * 100, 1.5)}%"></div></div>`).join("")}</div>
+    <div class="axis">${last.map((t, i) => {
+      const d = new Date(t.tag + "T12:00:00");
+      const show = last.length <= 10 || i % Math.ceil(last.length / 7) === 0 || i === last.length - 1;
+      return `<span>${show ? d.getDate() + "." + (d.getMonth() + 1) + "." : ""}</span>`;
+    }).join("")}</div>` : `<p class="empty">Noch keine Daten.</p>`;
+
+  const hours = Array(24).fill(0);
+  days.slice(-7).forEach(t => (t.stunden || []).forEach((v, h) => hours[h] += v));
+  const hmax = Math.max(...hours, 1);
+  const hourChart = hours.some(v => v) ? `
+    <div class="chart" style="height:110px">${hours.map(v => `<div class="col"><div class="bar ${v ? "" : "zero"}" style="height:${Math.max(v / hmax * 100, 1.5)}%"></div></div>`).join("")}</div>
+    <div class="axis">${hours.map((_, h) => `<span>${h % 6 === 0 ? h : ""}</span>`).join("")}</div>` : `<p class="empty">Noch keine Daten.</p>`;
+
+  const stand = new Date(D.stand).toLocaleString("de-DE", {timeZone:"Europe/Berlin", weekday:"short", day:"numeric", month:"long", hour:"2-digit", minute:"2-digit"});
+  const seit = new Date(D.seit + "T12:00:00").toLocaleDateString("de-DE", {day:"numeric", month:"long", year:"numeric"});
+  const L = D.listen || {};
+  $("#sub").textContent = `TG Nettetal Taekwondo · Stand ${stand} Uhr`;
+  $("#app").innerHTML = `
+    <div class="kpis">
+      <div class="kpi big"><b>${nf.format(D.insgesamt || 0)}</b><span>Besucher insgesamt seit ${seit}</span></div>
+      <div class="kpi"><b>${nf.format(heute)}</b><span>Heute</span></div>
+      <div class="kpi"><b>${nf.format(gestern)}</b><span>Gestern</span></div>
+      <div class="kpi"><b>${nf.format(sumLast(7))}</b><span>Letzte 7 Tage</span></div>
+      <div class="kpi"><b>${nf.format(sumLast(30))}</b><span>Letzte 30 Tage</span></div>
+    </div>
+    <div class="card"><h2>Besucher pro Tag</h2><p class="hint">Die letzten ${last.length} Tage</p>${chart}</div>
+    <div class="card"><h2>Wann wird die App genutzt?</h2><p class="hint">Uhrzeit der Besuche (0 bis 23 Uhr), letzte 7 Tage</p>${hourChart}</div>
+    <div class="card"><h2>Woher kommen die Besucher?</h2><p class="hint">Über welchen Weg die App geöffnet wurde</p>${rows("toprefs", L.toprefs)}</div>
+    <div class="card"><h2>Geräte</h2>${rows("sizes", L.sizes)}</div>
+    <div class="card"><h2>Betriebssystem</h2>${rows("systems", L.systems)}</div>
+    <div class="card"><h2>Browser</h2>${rows("browsers", L.browsers)}</div>
+    <div class="card"><h2>Länder</h2>${rows("locations", L.locations)}</div>
+    <p class="foot">Gezählt wird anonym und ohne Cookies. Ein Besucher wird pro Tag einmal gezählt, auch wenn er die App mehrmals öffnet.<br>
+    Die Zahlen werden automatisch alle 3 Stunden aktualisiert.<br><br>
+    <button class="linkbtn" onclick="logout()">Abmelden</button></p>`;
+}
+
+function logout(){ store.del(); location.reload(); }
+
+$("#loginForm").addEventListener("submit", e => { e.preventDefault(); load($("#pw").value, $("#remember").checked); });
+const saved = store.get(); if(saved) load(saved, true);
+</script>
+</body>
+</html>
