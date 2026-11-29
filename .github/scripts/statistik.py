@@ -36,6 +36,8 @@ def api(path, **params):
             if e.code == 429 and attempt < 3:
                 time.sleep(3)
                 continue
+            body = e.read().decode("utf-8", "replace")[:300]
+            print(f"FEHLER {e.code} bei {path}: {body}")
             raise
 
 
