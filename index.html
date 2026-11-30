@@ -330,12 +330,6 @@ main{position:relative;z-index:2;margin-top:-22px;border-radius:26px 26px 0 0;
 .card:active,.stat:active,.fb-card:active,.item:active,.tr:active,.card.glow,.stat.glow,.sponsors.glow,.fb-card.glow,.item.glow,.tr.glow,.quiz-card.glow,.alert.glow{
   animation:pulseGlow 1.6s ease-in-out infinite}
 .card:focus-visible,.fb-card:focus-visible{outline:none;animation:pulseGlow 1.6s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){
-  .top::before{animation:none}
-  .card:hover,.stat:hover,.sponsors:hover,.fb-card:hover,.item:hover,.tr:hover,.quiz-card:hover,.alert:hover,.card.glow,.stat.glow,.sponsors.glow,.fb-card.glow,.item.glow,.tr.glow,.quiz-card.glow,.alert.glow,.card:active{
-    animation:none;border-color:#3d95ff;box-shadow:0 0 0 2px #3d95ff,0 0 18px 4px rgba(47,134,255,.5)}
-}
-
 /* Filter-Knöpfe & Umschalter */
 .chips{gap:10px;padding-top:4px;padding-bottom:10px}
 .chip{padding:9px 20px;font-size:.92rem;font-weight:700;color:var(--ink);border:1px solid #cfdef3;
@@ -401,7 +395,7 @@ nav.tabs button.on::after{content:"";position:absolute;bottom:0;left:18%;right:1
 /* Polarlichter im Hintergrund */
 main{isolation:isolate}
 .aurora{position:sticky;top:-20px;height:0;margin:-20px -16px 20px;z-index:-1;pointer-events:none}
-.aurora>div{position:absolute;left:0;right:0;top:0;height:100dvh;overflow:hidden;border-radius:26px 26px 0 0}
+.aurora>div{position:absolute;left:0;right:0;top:0;height:100vh;height:100dvh;overflow:hidden;border-radius:26px 26px 0 0}
 .aurora i{position:absolute;display:block;border-radius:50%;opacity:.9;will-change:transform}
 .aurora i:nth-child(1){width:140%;height:55%;left:-30%;top:-10%;
   background:radial-gradient(closest-side,rgba(50,130,255,.85),rgba(50,130,255,0));animation:aur1 16s ease-in-out infinite alternate}
@@ -419,10 +413,17 @@ main{isolation:isolate}
 @keyframes aur3{0%{transform:translate(0,0) scale(1.1)}50%{transform:translate(20%,-12%) scale(.9)}100%{transform:translate(30%,6%) scale(1.15)}}
 @keyframes band{0%{transform:translate(-8%,0) rotate(-12deg) scaleY(1)}50%{transform:translate(6%,-30%) rotate(-6deg) scaleY(1.6)}100%{transform:translate(10%,20%) rotate(-16deg) scaleY(.8)}}
 main{background:linear-gradient(180deg,#eef5ff 0%,#e4eefc 100%)}
-@media (prefers-reduced-motion:reduce){
-  .aurora i,.card::after,.stat::after,.sponsors::after,.fb-card::after,.item::after,.tr::after,.quiz-card::after,.alert::after{animation:none}
-  .card::after,.stat::after,.sponsors::after,.fb-card::after,.item::after,.tr::after,.quiz-card::after,.alert::after{opacity:.7}
-}
+
+/* Kopfbereich passt sich jeder Handybreite an (nichts wird abgeschnitten) */
+.top{padding-left:max(12px,3.5vw);padding-right:max(12px,3.5vw)}
+.top-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(8px,2.6vw,14px);align-items:center}
+.top-row>div:nth-child(2){min-width:0;text-align:center}
+.emblem.emblem3d{width:clamp(54px,19vw,84px);height:clamp(54px,19vw,84px)}
+.brand-name{font-size:clamp(22px,8.4vw,44px);white-space:nowrap;display:inline-block}
+.brand-sub{font-size:clamp(9px,3vw,13px);letter-spacing:.36em;gap:6px}
+.brand-sub::before,.brand-sub::after{width:clamp(8px,4.5vw,28px);flex-shrink:0}
+.top .bell{width:clamp(36px,11vw,46px);height:clamp(36px,11vw,46px);font-size:clamp(1rem,4.6vw,1.35rem)}
+.unofficial{font-size:clamp(9.5px,2.9vw,12px)}
 </style>
 </head>
 <body>
