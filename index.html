@@ -386,6 +386,42 @@ nav.tabs button.on::after{content:"";position:absolute;bottom:0;left:18%;right:1
 .brand-sub{font-size:.82rem;font-weight:800;background:linear-gradient(180deg,#fff,#b9c4d6);-webkit-background-clip:text;background-clip:text;color:transparent}
 .brand-sub::before,.brand-sub::after{width:30px;background:linear-gradient(90deg,transparent,#dfe7f3)}
 .brand-sub::after{background:linear-gradient(90deg,#dfe7f3,transparent)}
+
+/* Dauerhaft pulsierender blauer Rand an allen Kärtchen */
+.card,.stat,.sponsors,.fb-card,.tr,.quiz-card,.alert{position:relative}
+.card::after,.stat::after,.sponsors::after,.fb-card::after,.item::after,.tr::after,.quiz-card::after,.alert::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;
+  border:2px solid #3d95ff;box-shadow:inset 0 0 14px rgba(47,134,255,.55),inset 0 0 3px rgba(150,210,255,.9);
+  animation:edgePulse 2.4s ease-in-out infinite}
+@keyframes edgePulse{0%,100%{opacity:.25}50%{opacity:1}}
+.card,.stat,.sponsors,.fb-card,.item,.tr,.quiz-card,.alert{
+  box-shadow:var(--shadow),0 0 14px 2px rgba(47,134,255,.28)}
+
+/* Polarlichter im Hintergrund */
+main{isolation:isolate}
+.aurora{position:sticky;top:-20px;height:0;margin:-20px -16px 20px;z-index:-1;pointer-events:none}
+.aurora>div{position:absolute;left:0;right:0;top:0;height:100dvh;overflow:hidden;border-radius:26px 26px 0 0}
+.aurora i{position:absolute;display:block;border-radius:50%;opacity:.9;will-change:transform}
+.aurora i:nth-child(1){width:140%;height:55%;left:-30%;top:-10%;
+  background:radial-gradient(closest-side,rgba(50,130,255,.85),rgba(50,130,255,0));animation:aur1 16s ease-in-out infinite alternate}
+.aurora i:nth-child(2){width:120%;height:45%;right:-40%;top:25%;
+  background:radial-gradient(closest-side,rgba(40,210,255,.8),rgba(40,210,255,0));animation:aur2 19s ease-in-out infinite alternate}
+.aurora i:nth-child(3){width:110%;height:40%;left:-35%;top:55%;
+  background:radial-gradient(closest-side,rgba(120,90,255,.7),rgba(120,90,255,0));animation:aur3 22s ease-in-out infinite alternate}
+.aurora i:nth-child(4){width:90%;height:30%;right:-25%;top:75%;
+  background:radial-gradient(closest-side,rgba(240,60,80,.45),rgba(240,60,80,0));animation:aur2 25s ease-in-out infinite alternate-reverse}
+.aurora i:nth-child(5){width:160%;height:18%;left:-30%;top:40%;opacity:.75;
+  background:linear-gradient(90deg,rgba(80,200,255,0),rgba(80,200,255,.55),rgba(120,140,255,.5),rgba(80,200,255,0));
+  filter:blur(18px);transform:rotate(-12deg);animation:band 12s ease-in-out infinite alternate}
+@keyframes aur1{0%{transform:translate(0,0) scale(1)}50%{transform:translate(12%,8%) scale(1.15)}100%{transform:translate(-6%,14%) scale(.95)}}
+@keyframes aur2{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-18%,-10%) scale(1.2)}100%{transform:translate(-8%,12%) scale(1)}}
+@keyframes aur3{0%{transform:translate(0,0) scale(1.1)}50%{transform:translate(20%,-12%) scale(.9)}100%{transform:translate(30%,6%) scale(1.15)}}
+@keyframes band{0%{transform:translate(-8%,0) rotate(-12deg) scaleY(1)}50%{transform:translate(6%,-30%) rotate(-6deg) scaleY(1.6)}100%{transform:translate(10%,20%) rotate(-16deg) scaleY(.8)}}
+main{background:linear-gradient(180deg,#eef5ff 0%,#e4eefc 100%)}
+@media (prefers-reduced-motion:reduce){
+  .aurora i,.card::after,.stat::after,.sponsors::after,.fb-card::after,.item::after,.tr::after,.quiz-card::after,.alert::after{animation:none}
+  .card::after,.stat::after,.sponsors::after,.fb-card::after,.item::after,.tr::after,.quiz-card::after,.alert::after{opacity:.7}
+}
 </style>
 </head>
 <body>
@@ -400,6 +436,7 @@ nav.tabs button.on::after{content:"";position:absolute;bottom:0;left:18%;right:1
   </header>
 
   <main id="main">
+    <div class="aurora" aria-hidden="true"><div><i></i><i></i><i></i><i></i><i></i></div></div>
     <!-- START -->
     <section class="view on" id="v-home">
       <div class="sec-title"><h2>News</h2><a class="link" href="https://www.tg-nettetal.de/index.php/news/topnews" target="_blank" rel="noopener">tg-nettetal.de ›</a></div>
