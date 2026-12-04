@@ -652,6 +652,7 @@ main{background:linear-gradient(180deg,#e6f0ff 0%,#dbe8fb 100%)}
         <a class="list-item" href="mailto:bjoern.pistel@tg-nettetal.de"><div class="ic">✉️</div><div>E-Mail an den Verein<small>bjoern.pistel@tg-nettetal.de</small></div><span class="chev">›</span></a>
         <a class="list-item" href="https://www.tg-nettetal.de" target="_blank" rel="noopener"><div class="ic">🌐</div><div>Webseite<small>tg-nettetal.de</small></div><span class="chev">›</span></a>
         <a class="list-item" href="https://www.facebook.com/Taekwondo.Nettetal/" target="_blank" rel="noopener"><div class="ic">👍</div><div>Facebook<small>Taekwondo.Nettetal</small></div><span class="chev">›</span></a>
+        <div class="list-item" onclick="openTrainer()"><div class="ic">🔒</div><div>Trainer-Bereich<small>Infos an alle schreiben (mit PIN)</small></div><span class="chev">›</span></div>
         <div class="list-item" onclick="openFeedback()"><div class="ic">💡</div><div>Ideen &amp; Verbesserungsvorschläge<small>Was soll die App noch können?</small></div><span class="chev">›</span></div>
       </div>
       <div class="foot">Inhalte von tg-nettetal.de · Stand <span id="stand"></span><br>Anonyme Besucherzählung ohne Cookies (GoatCounter)</div>
@@ -1084,6 +1085,46 @@ async function loadInfos(){
     const label = {Ausfall:"Ausfall / Änderung", Turnier:"Turnier", Info:"Info vom Trainer"};
     $("#infoBox").innerHTML = items.map(i => `<div class="info-item ${esc(i.art.toLowerCase())}"><div><b>${esc(label[i.art]||i.art)}</b><span>${esc(i.text)}</span></div></div>`).join("");
   }catch(e){}
+}
+/* Trainer-Bereich: PIN-Schloss (nur Komfort, kein echter Schutz) + Senden ans Google-Formular */
+const TRAINER_PIN_HASH = "74e68cb2a3378802b862d421804c6937cd1b62921b2ba179459b91874bf8f9d0";
+const INFO_FORM = "https://docs.google.com/forms/d/e/1FAIpQLSeYGf3YMc6uVgwJWl1fLSMsk_k3lu3mQMHVgE2NCum5qCu2nQ/formResponse";
+async function sha256(t){ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
+function openTrainer(){
+  if(store.get("trainerOk", false)) return trainerForm();
+  openSheet(`<h2>Trainer-Bereich</h2><p class="small muted">Nur für Trainer und Vorstand.</p>
+  <div class="form"><label for="pinIn">PIN</label><input id="pinIn" type="password" inputmode="numeric" autocomplete="off" maxlength="8"></div>
+  <button class="btn block" style="margin-top:14px" onclick="checkPin()">Weiter</button>`);
+  setTimeout(() => { const i = $("#pinIn"); if(i){ i.focus(); i.onkeydown = e => { if(e.key==="Enter") checkPin(); }; } }, 300);
+}
+async function checkPin(){
+  const v = ($("#pinIn").value||"").trim();
+  if(v && await sha256("tgn:"+v) === TRAINER_PIN_HASH){ store.set("trainerOk", true); trainerForm(); }
+  else { toast("PIN falsch"); $("#pinIn").value = ""; }
+}
+function trainerForm(){
+  const d = new Date(); d.setDate(d.getDate()+1);
+  const iso = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  openSheet(`<h2>Info an alle</h2><p class="small muted">Erscheint nach ein paar Minuten oben auf der Startseite und verschwindet nach dem Datum von selbst.</p>
+  <div class="form"><label for="tArt">Art</label><select id="tArt"><option>Ausfall</option><option>Turnier</option><option selected>Info</option></select>
+  <label for="tText">Text</label><textarea id="tText" rows="4" placeholder="z. B. Heute kein Training, Halle gesperrt."></textarea>
+  <label for="tDate">Anzeigen bis einschließlich</label><input id="tDate" type="date" value="${iso}"></div>
+  <button class="btn block" style="margin-top:14px" onclick="sendInfo()">Senden</button>
+  <button class="btn ghost block" style="margin-top:10px" onclick="store.set('trainerOk',false);closeSheet();toast('Abgemeldet')">Trainer-Bereich sperren</button>`);
+}
+async function sendInfo(){
+  const art = $("#tArt").value, text = $("#tText").value.trim(), dt = $("#tDate").value;
+  if(!text){ toast("Bitte einen Text eingeben"); return; }
+  if(!dt){ toast("Bitte ein Datum wählen"); return; }
+  const [y,m,d] = dt.split("-");
+  const f = new URLSearchParams();
+  f.append("entry.333596942", art); f.append("entry.333053228", text);
+  f.append("entry.998969644_year", y); f.append("entry.998969644_month", String(+m)); f.append("entry.998969644_day", String(+d));
+  try{
+    await fetch(INFO_FORM, {method:"POST", mode:"no-cors", body:f});
+    closeSheet(); toast("Gesendet – erscheint in wenigen Minuten");
+    setTimeout(loadInfos, 20000);
+  }catch(e){ toast("Senden hat nicht geklappt – bitte Internet prüfen"); }
 }
 function renderHome(){
   const g = store.get("group", "Rising Stars");
