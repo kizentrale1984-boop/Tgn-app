@@ -488,7 +488,7 @@ main{background:linear-gradient(180deg,#e6f0ff 0%,#dbe8fb 100%)}
 @keyframes band2{0%{transform:translate(6%,0) rotate(10deg) scaleY(1)}50%{transform:translate(-8%,40%) rotate(4deg) scaleY(1.7)}100%{transform:translate(-4%,-20%) rotate(14deg) scaleY(.9)}}
 
 /* Banner kleiner, „Taekwondo“ mittig unter dem Schriftzug */
-.brand-wrap{position:relative;z-index:1;width:68%;max-width:360px;margin:16px auto 0}
+.brand-wrap{position:relative;z-index:1;width:90%;max-width:460px;margin:12px auto 0}
 .brand-wrap .banner{width:100%;margin:0;mix-blend-mode:lighten;filter:none;
   -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 3%,#000 97%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 3%,#000 97%,transparent 100%)}
 .brand-wrap{isolation:auto;z-index:auto;position:relative}
@@ -944,7 +944,7 @@ function renderNews(){
   $("#newsFilter").innerHTML = tags.map(t => `<button class="chip ${t===newsTag?"on":""}" onclick="newsTag='${t}';renderNews()">${t}</button>`).join("");
   const list = NEWS.filter(n => newsTag==="Alle" || n.tag===newsTag);
   $("#newsList").innerHTML = list.map((n,i) => {
-    const big = i < 2 && n.img;
+    const big = false;
     return `<article class="card news ${big?"":"compact"}" onclick="openNews('${n.id}')">
       ${imgDiv(n.img, "", n.label || n.tag)}
       <div class="pad"><div class="meta"><span class="pill ${n.tag==="Turnier"?"red":n.tag==="Ehrung"?"gold":"blue"}">${n.tag}</span><span class="cal-ic">${CALICON}${n.when}</span></div>
@@ -1209,12 +1209,22 @@ function renderMarket(){
 }
 
 /* Vorschau-Fenster für geplante Funktionen */
+/* Formulare per E-Mail an den Verein (öffnet das eigene E-Mail-Programm) */
+const VEREIN_MAIL = "bjoern.pistel@tg-nettetal.de";
+const val = id => { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
+const mailBtn = fn => `<button class="btn block" style="margin-top:14px" onclick="${fn}()">✉️ An den Verein senden</button><p class="small muted" style="margin-top:8px">Dein E-Mail-Programm öffnet sich mit der fertigen Nachricht an ${VEREIN_MAIL}. Dort nur noch auf Senden tippen.</p>`;
+function mailTo(subject, lines){ location.href = `mailto:${VEREIN_MAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.filter(l=>l!=="").join("\n") + "\n\n– gesendet über die TGN-App")}`; }
 function openAbmeldung(){
-  openSheet(`<h2>Vom Training abmelden</h2>${PREVIEW}
-  <div class="form"><label>Wer?</label><input placeholder="Name des Mitglieds">
-  <label>Welches Training?</label><select>${Object.entries(PLAN).flatMap(([day,s]) => s.filter(x=>x[1]===store.get("group","Rising Stars")).map(x => `<option>${day} ${x[0]} – ${x[1]}${x[2]?" ("+x[2]+")":""}</option>`)).join("")}</select>
-  <label>Grund</label><select><option>Krank</option><option>Schule / Termine</option><option>Urlaub</option><option>Sonstiges</option></select>
-  <label>Nachricht an die Trainer (optional)</label><textarea rows="3"></textarea></div>${previewBtn("Abmelden")}`);
+  const opts = Object.entries(PLAN).flatMap(([day,sl]) => sl.filter(x=>x[1]===store.get("group","Rising Stars")).map(x => `${day} ${x[0]} – ${x[1]}${x[2]?" ("+x[2]+")":""}`));
+  openSheet(`<h2>Vom Training abmelden</h2>
+  <div class="form"><label for="mWer">Wer?</label><input id="mWer" placeholder="Name des Mitglieds">
+  <label for="mTr">Welches Training?</label><select id="mTr">${opts.map(o=>`<option>${esc(o)}</option>`).join("")}<option>Anderes Training</option></select>
+  <label for="mGrund">Grund</label><select id="mGrund"><option>Krank</option><option>Schule / Termine</option><option>Urlaub</option><option>Sonstiges</option></select>
+  <label for="mMsg">Nachricht an die Trainer (optional)</label><textarea id="mMsg" rows="3"></textarea></div>${mailBtn("sendAbmeldung")}`);
+}
+function sendAbmeldung(){
+  const wer = val("mWer"); if(!wer){ toast("Bitte den Namen eintragen"); return; }
+  mailTo(`Abmeldung vom Training: ${wer}`, [`Name: ${wer}`, `Training: ${val("mTr")}`, `Grund: ${val("mGrund")}`, val("mMsg") ? `Nachricht: ${val("mMsg")}` : ""]);
 }
 function openPush(){
   openSheet(`<h2>Mitteilung bei Trainingsausfall</h2>${PREVIEW}
@@ -1223,21 +1233,35 @@ function openPush(){
   <div class="form"><label>Mitteilungen für</label><select><option>${esc(store.get("group","Rising Stars"))}</option></select><label>Zusätzlich erinnern</label><select><option>Nein</option><option>2 Std. vor dem Training</option></select></div>${previewBtn("Mitteilungen einschalten")}`);
 }
 function openZusage(){
-  openSheet(`<h2>Turnier-Zusagen</h2>${PREVIEW}
-  <p>Sobald der Verein ein Turnier eingetragen hat, können Mitglieder und Eltern hier zu- oder absagen. Die Trainer sehen direkt, wer mitfährt.</p>
-  <div class="form"><label>Turnier</label><select><option>– vom Verein eingetragenes Turnier –</option></select>
-  <label>Wer startet?</label><input placeholder="Name des Mitglieds">
-  <label>Teilnahme</label><select><option>Ich bin dabei</option><option>Nicht dabei</option><option>Noch unsicher</option></select>
-  <label>Anreise</label><select><option>Mit dem Vereinsbus</option><option>Eigene Anreise</option><option>Suche Mitfahrgelegenheit</option></select></div>${previewBtn("Zusage senden")}`);
+  const tours = CAL.filter(c => c.type==="tour");
+  openSheet(`<h2>Turnier-Zusagen</h2>
+  <p>Sag dem Verein Bescheid, ob du bei einem Turnier startest.</p>
+  <div class="form"><label for="mTur">Turnier</label>${tours.length ? `<select id="mTur">${tours.map(t=>`<option>${esc(t.t)} (${t.date.split("-").reverse().join(".")})</option>`).join("")}</select>` : `<input id="mTur" placeholder="Name und Datum des Turniers">`}
+  <label for="mWer">Wer startet?</label><input id="mWer" placeholder="Name des Mitglieds">
+  <label for="mTeil">Teilnahme</label><select id="mTeil"><option>Ich bin dabei</option><option>Nicht dabei</option><option>Noch unsicher</option></select>
+  <label for="mAn">Anreise</label><select id="mAn"><option>Mit dem Vereinsbus</option><option>Eigene Anreise</option><option>Suche Mitfahrgelegenheit</option></select>
+  <label for="mMsg">Nachricht (optional)</label><textarea id="mMsg" rows="2"></textarea></div>${mailBtn("sendZusage")}`);
+}
+function sendZusage(){
+  const wer = val("mWer"), tur = val("mTur"); if(!wer || !tur){ toast("Bitte Turnier und Namen eintragen"); return; }
+  mailTo(`Turnier-Zusage: ${wer} – ${tur}`, [`Turnier: ${tur}`, `Name: ${wer}`, `Teilnahme: ${val("mTeil")}`, `Anreise: ${val("mAn")}`, val("mMsg") ? `Nachricht: ${val("mMsg")}` : ""]);
 }
 function openFahrt(){
-  openSheet(`<h2>Fahrgemeinschaften &amp; Vereinsbus</h2>${PREVIEW}
-  <p>Eltern bieten freie Plätze an oder suchen eine Mitfahrgelegenheit zu Turnieren und Lehrgängen.</p>
-  <div class="form"><label>Ich möchte …</label><select><option>Plätze anbieten</option><option>Einen Platz suchen</option></select>
-  <label>Für welches Turnier / welchen Termin?</label><select><option>– Termin aus dem Kalender –</option></select>
-  <label>Abfahrtsort und Uhrzeit</label><input placeholder="z. B. Halle Lötscher Weg, 7:00 Uhr">
-  <label>Freie Plätze</label><select><option>1</option><option>2</option><option>3</option><option>4+</option></select>
-  <label>Kontakt (Telefon)</label><input placeholder="Telefonnummer"></div>${previewBtn("Eintragen")}`);
+  const today = new Date().toISOString().slice(0,10);
+  const evs = CAL.filter(c => c.date >= today);
+  openSheet(`<h2>Fahrgemeinschaften &amp; Vereinsbus</h2>
+  <p>Freie Plätze anbieten oder eine Mitfahrgelegenheit suchen. Die Nachricht geht an den Verein, der koordiniert.</p>
+  <div class="form"><label for="mArt">Ich möchte …</label><select id="mArt"><option>Plätze anbieten</option><option>Einen Platz suchen</option><option>Platz im Vereinsbus anfragen</option></select>
+  <label for="mTer">Für welches Turnier / welchen Termin?</label><select id="mTer">${evs.map(c=>`<option>${esc(c.t)} (${c.date.split("-").reverse().join(".")})</option>`).join("")}<option>Anderer Termin (bitte unten angeben)</option></select>
+  <label for="mAb">Abfahrtsort und Uhrzeit</label><input id="mAb" placeholder="z. B. Halle Lötscher Weg, 7:00 Uhr">
+  <label for="mPl">Plätze</label><select id="mPl"><option>1</option><option>2</option><option>3</option><option>4+</option></select>
+  <label for="mWer">Name</label><input id="mWer" placeholder="Dein Name">
+  <label for="mTel">Telefon für Rückfragen</label><input id="mTel" type="tel" placeholder="Telefonnummer">
+  <label for="mMsg">Nachricht (optional)</label><textarea id="mMsg" rows="2"></textarea></div>${mailBtn("sendFahrt")}`);
+}
+function sendFahrt(){
+  const wer = val("mWer"); if(!wer){ toast("Bitte deinen Namen eintragen"); return; }
+  mailTo(`Fahrgemeinschaft: ${val("mArt")} – ${val("mTer")}`, [`Anliegen: ${val("mArt")}`, `Termin: ${val("mTer")}`, `Abfahrt: ${val("mAb")||"-"}`, `Plätze: ${val("mPl")}`, `Name: ${wer}`, `Telefon: ${val("mTel")||"-"}`, val("mMsg") ? `Nachricht: ${val("mMsg")}` : ""]);
 }
 function openItem(i){
   const [ic,t,s,p] = MARKET[i];
@@ -1257,8 +1281,13 @@ function openSell(){
 }
 function openFeedback(){
   openSheet(`<h2>Ideen &amp; Verbesserungsvorschläge</h2>
-  <p>Diese App ist eine erste Vorschau. Was gefällt dir, was fehlt, was sollte anders sein? Deine Ideen fließen in die offizielle Vereins-App ein.</p>
-  <p>Am einfachsten: Sag es der Person, die dir den Link geschickt hat.</p>`);
+  <p>Was gefällt dir, was fehlt, was sollte anders sein?</p>
+  <div class="form"><label for="mMsg">Deine Idee</label><textarea id="mMsg" rows="5" placeholder="z. B. Ich fände es gut, wenn …"></textarea>
+  <label for="mWer">Name (optional)</label><input id="mWer" placeholder="Dein Name"></div>${mailBtn("sendFeedback")}`);
+}
+function sendFeedback(){
+  const msg = val("mMsg"); if(!msg){ toast("Bitte deine Idee eintragen"); return; }
+  mailTo("Idee für die TGN-App", [msg, "", val("mWer") ? `Von: ${val("mWer")}` : ""]);
 }
 function openNotifications(){
   const items = [];
