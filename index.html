@@ -509,6 +509,13 @@ main{background:linear-gradient(180deg,#e6f0ff 0%,#dbe8fb 100%)}
 .info-item.ausfall b{color:#d13438}
 .info-item.turnier b{color:#b88a1b}
 .info-item span{display:block;font-size:15.5px;font-weight:600;line-height:1.45;white-space:pre-wrap;color:#0d1b2e}
+
+/* Untere Leiste immer sichtbar: App fest ans Fenster, nur der Inhalt scrollt */
+@media (max-width:599px){
+  html,body{overflow:hidden;overscroll-behavior:none;height:100%}
+  .app{position:fixed;top:0;left:0;right:0;bottom:0;height:auto;max-width:none}
+  main{overscroll-behavior:contain}
+}
 </style>
 </head>
 <body>
