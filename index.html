@@ -501,11 +501,14 @@ main{background:linear-gradient(180deg,#e6f0ff 0%,#dbe8fb 100%)}
 .check{min-height:48px;padding-top:11px;padding-bottom:11px}
 .chip,.seg button{min-height:40px}
 /* Infos vom Trainer (aus Google-Tabelle) */
-.info-item{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;padding:12px 14px;border-radius:14px;background:rgba(79,134,232,.16);border:1px solid rgba(79,134,232,.45)}
-.info-item.ausfall{background:rgba(229,72,77,.16);border-color:rgba(229,72,77,.55)}
-.info-item.turnier{background:rgba(233,185,73,.16);border-color:rgba(233,185,73,.55)}
-.info-item b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;opacity:.85;margin-bottom:2px}
-.info-item span{font-size:15px;line-height:1.4;white-space:pre-wrap}
+.info-item{display:flex;gap:12px;align-items:flex-start;margin:0 0 12px;padding:14px 16px;border-radius:16px;background:#fff;color:#0d1b2e;border:1px solid #d6e2f5;border-left:6px solid #4f86e8;box-shadow:0 6px 22px rgba(4,18,46,.28)}
+.info-item .ii{font-size:22px;line-height:1}
+.info-item.ausfall{border-left-color:#e5484d}
+.info-item.turnier{border-left-color:#e9b949}
+.info-item b{display:block;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#4f86e8;margin-bottom:3px}
+.info-item.ausfall b{color:#d13438}
+.info-item.turnier b{color:#b88a1b}
+.info-item span{display:block;font-size:15.5px;font-weight:600;line-height:1.45;white-space:pre-wrap;color:#0d1b2e}
 </style>
 </head>
 <body>
@@ -1083,7 +1086,7 @@ async function loadInfos(){
     });
     items.reverse();
     const label = {Ausfall:"Ausfall / Änderung", Turnier:"Turnier", Info:"Info vom Trainer"};
-    $("#infoBox").innerHTML = items.map(i => `<div class="info-item ${esc(i.art.toLowerCase())}"><div><b>${esc(label[i.art]||i.art)}</b><span>${esc(i.text)}</span></div></div>`).join("");
+    $("#infoBox").innerHTML = items.map(i => `<div class="info-item ${esc(i.art.toLowerCase())}"><div class="ii">${({Ausfall:"⚠️",Turnier:"🏆"})[i.art]||"📢"}</div><div><b>${esc(label[i.art]||i.art)}</b><span>${esc(i.text)}</span></div></div>`).join("");
   }catch(e){}
 }
 /* Trainer-Bereich: PIN-Schloss (nur Komfort, kein echter Schutz) + Senden ans Google-Formular */
