@@ -1119,7 +1119,7 @@ async function sendInfo(){
   const [y,m,d] = dt.split("-");
   const f = new URLSearchParams();
   f.append("entry.333596942", art); f.append("entry.333053228", text);
-  f.append("entry.998969644_year", y); f.append("entry.998969644_month", String(+m)); f.append("entry.998969644_day", String(+d));
+  f.append("entry.998969644", `${y}-${m}-${d}`);
   try{
     await fetch(INFO_FORM, {method:"POST", mode:"no-cors", body:f});
     closeSheet(); toast("Gesendet – erscheint in wenigen Minuten");
